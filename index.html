@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffb6c1" />
+  <title>사랑 · 하리 수유일지</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍼</text></svg>" />
+  <style>
+    :root {
+      --pink: #ff9eb5; --pink-soft: #ffe3ea; --blue: #8ec5ff; --blue-soft: #e3f1ff;
+      --ink: #3a3a44; --muted: #8a8a98; --line: #ececf1; --bg: #fdf7f8; --card: #ffffff;
+      --ok: #3bb273; --warn: #e0a800; --err: #e05a5a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+    .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; background: linear-gradient(135deg, var(--pink), var(--blue)); color: #fff; }
+    .topbar h1 { font-size: 1.05rem; margin: 0; font-weight: 700; }
+    .sync-status { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.25); white-space: nowrap; }
+    .sync-status.ok { background: var(--ok); } .sync-status.local { background: var(--warn); } .sync-status.err { background: var(--err); }
+    .datebar { display: flex; align-items: center; gap: 6px; padding: 10px 16px; max-width: 640px; margin: 0 auto; }
+    .datebar input[type="date"] { flex: 1; font-size: 1rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+    .weekday { font-size: 0.85rem; color: var(--muted); min-width: 1.6em; text-align: center; }
+    .nav-btn, .today-btn { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 12px; font-size: 0.95rem; cursor: pointer; color: var(--ink); }
+    .today-btn { background: var(--pink-soft); border-color: var(--pink); color: #c2425e; font-weight: 600; }
+    .babytabs { display: flex; gap: 8px; padding: 0 16px 4px; max-width: 640px; margin: 0 auto; }
+    .babytabs button { flex: 1; padding: 10px; border: 2px solid var(--line); background: #fff; border-radius: 12px 12px 0 0; font-size: 1rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .babytabs button.active { color: var(--ink); border-color: var(--pink); border-bottom-color: transparent; background: var(--pink-soft); }
+    .babytabs button[data-baby="hari"].active { border-color: var(--blue); background: var(--blue-soft); }
+    main { max-width: 640px; margin: 0 auto; padding: 8px 16px 40px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .card-head h2 { font-size: 1rem; margin: 0; }
+    .total { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .entry-list { list-style: none; margin: 0 0 10px; padding: 0; }
+    .entry-list li { display: flex; align-items: center; gap: 8px; padding: 9px 4px; border-bottom: 1px dashed var(--line); font-size: 0.92rem; }
+    .entry-list li:last-child { border-bottom: none; }
+    .entry-list .e-main { flex: 1; min-width: 0; }
+    .entry-list .e-time { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .entry-list .e-note { color: var(--muted); font-size: 0.85rem; }
+    .entry-list .e-amount { font-weight: 700; color: #c2425e; }
+    .badge { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .badge.dae { background: #fff0e0; color: #b8702a; } .badge.so { background: #e3f1ff; color: #2a6fb8; }
+    .del-btn { border: none; background: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 2px 6px; line-height: 1; }
+    .del-btn:hover { color: var(--err); }
+    .empty-hint { color: var(--muted); font-size: 0.85rem; padding: 6px 4px; }
+    .add-form { border-top: 1px solid var(--line); padding-top: 10px; }
+    .add-form .row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 8px; }
+    .add-form .row:last-child { margin-bottom: 0; }
+    .add-form label { display: flex; flex-direction: column; font-size: 0.72rem; color: var(--muted); gap: 3px; }
+    .add-form label.grow { flex: 1; }
+    .add-form input, .add-form select { font-size: 0.95rem; padding: 8px 9px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); min-width: 0; }
+    .add-form input[type="number"] { width: 90px; } .add-form input[type="time"] { width: 116px; }
+    .add-btn { background: var(--pink); color: #fff; border: none; border-radius: 10px; padding: 9px 16px; font-size: 0.95rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .add-btn:active { transform: scale(0.97); }
+    .temp-row { display: flex; gap: 14px; }
+    .temp-row label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+    .temp-row input { width: 80px; font-size: 1rem; padding: 8px; border: 1px solid var(--line); border-radius: 9px; text-align: center; }
+    .unit { color: var(--muted); }
+    textarea#memo { width: 100%; font: inherit; font-size: 0.95rem; padding: 10px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+    .footer { max-width: 640px; margin: 0 auto; padding: 0 16px 24px; color: var(--muted); font-size: 0.74rem; text-align: center; }
+    @media (min-width: 560px) { .add-form input[type="number"] { width: 110px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>🍼 사랑 · 하리 수유일지</h1>
+    <span id="sync-status" class="sync-status" title="저장 상태">…</span>
+  </header>
+
+  <nav class="datebar">
+    <button id="prev-day" class="nav-btn" aria-label="이전 날">◀</button>
+    <input id="date-input" type="date" />
+    <span id="weekday" class="weekday"></span>
+    <button id="next-day" class="nav-btn" aria-label="다음 날">▶</button>
+    <button id="today-btn" class="today-btn">오늘</button>
+  </nav>
+
+  <nav class="babytabs" id="baby-tabs"></nav>
+
+  <main id="app">
+    <section class="card">
+      <div class="card-head"><h2>🍼 수유</h2><span class="total" id="feed-total">합계 0 ml</span></div>
+      <ul class="entry-list" id="feed-list"></ul>
+      <form class="add-form" id="feed-form">
+        <div class="row">
+          <label>시작<input type="time" id="feed-start" required /></label>
+          <label>종료<input type="time" id="feed-end" /></label>
+          <label>양(ml)<input type="number" id="feed-amount" min="0" step="5" inputmode="numeric" placeholder="0" /></label>
+        </div>
+        <div class="row">
+          <label class="grow">내용<input type="text" id="feed-note" placeholder="모유/분유 등" /></label>
+          <button type="submit" class="add-btn">＋ 추가</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>💩 배변</h2><span class="total" id="diaper-total">대 0 · 소 0</span></div>
+      <ul class="entry-list" id="diaper-list"></ul>
+      <form class="add-form" id="diaper-form">
+        <div class="row">
+          <label>구분
+            <select id="diaper-type"><option value="대">💩 대</option><option value="소">💧 소</option></select>
+          </label>
+          <label>시간<input type="time" id="diaper-time" required /></label>
+          <label class="grow">내용<input type="text" id="diaper-note" placeholder="색/상태 등" /></label>
+          <button type="submit" class="add-btn">＋ 추가</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>🌡 체온</h2></div>
+      <div class="temp-row">
+        <label>오전<input type="text" id="temp-am" inputmode="decimal" placeholder="36.5" /><span class="unit">℃</span></label>
+        <label>오후<input type="text" id="temp-pm" inputmode="decimal" placeholder="36.5" /><span class="unit">℃</span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>📝 메모</h2></div>
+      <textarea id="memo" rows="3" placeholder="오늘의 메모"></textarea>
+    </section>
+  </main>
+
+  <footer class="footer"><span id="storage-note"></span></footer>
+
+  <script type="module">
+    // ┌─────────────────────────────────────────────────────────────┐
+    // │  클라우드 공유 설정 — 가족이 같은 기록을 함께 보려면 필요       │
+    // │  (값이 비어 있으면 자동으로 "이 기기에만 저장"으로 동작)        │
+    // │  ※ 설정값은 클로드에게 채팅으로 주시면 제가 여기 채워드립니다.  │
+    // └─────────────────────────────────────────────────────────────┘
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD0kxU6nghTLX-Y7fOtczTVybr_4gaYvf4",
+      authDomain: "baby-log-d0c17.firebaseapp.com",
+      projectId: "baby-log-d0c17",
+      storageBucket: "baby-log-d0c17.firebasestorage.app",
+      messagingSenderId: "548370217994",
+      appId: "1:548370217994:web:c46443f6bb59287145f3f3",
+    };
+    const isFirebaseConfigured = () => Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+
+    const FB_VERSION = "10.12.0";
+    const BABIES = [ { id: "sarang", name: "사랑" }, { id: "hari", name: "하리" } ];
+    const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+    let currentDate = todayStr();
+    let currentBaby = BABIES[0].id;
+    let dayData = emptyDay();
+    let cloud = null;
+    let unsub = null;
+    let saveTimer = null;
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    function nowTime() { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function emptyBaby() { return { feedings: [], diapers: [], temp: { am: "", pm: "" }, memo: "" }; }
+    function emptyDay() { const babies = {}; BABIES.forEach((b) => { babies[b.id] = emptyBaby(); }); return { date: currentDate, babies }; }
+    function normalize(data) {
+      const out = emptyDay();
+      if (!data || !data.babies) return out;
+      BABIES.forEach((b) => {
+        const src = data.babies[b.id] || {};
+        out.babies[b.id] = {
+          feedings: Array.isArray(src.feedings) ? src.feedings : [],
+          diapers: Array.isArray(src.diapers) ? src.diapers : [],
+          temp: { am: src.temp?.am || "", pm: src.temp?.pm || "" },
+          memo: src.memo || "",
+        };
+      });
+      return out;
+    }
+    function baby() { return dayData.babies[currentBaby]; }
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      status: $("sync-status"), storageNote: $("storage-note"), dateInput: $("date-input"), weekday: $("weekday"),
+      babyTabs: $("baby-tabs"), feedList: $("feed-list"), feedTotal: $("feed-total"), feedForm: $("feed-form"),
+      feedStart: $("feed-start"), feedEnd: $("feed-end"), feedAmount: $("feed-amount"), feedNote: $("feed-note"),
+      diaperList: $("diaper-list"), diaperTotal: $("diaper-total"), diaperForm: $("diaper-form"),
+      diaperType: $("diaper-type"), diaperTime: $("diaper-time"), diaperNote: $("diaper-note"),
+      tempAm: $("temp-am"), tempPm: $("temp-pm"), memo: $("memo"),
+    };
+
+    function localKey(date) { return `babyLog:${date}`; }
+    function loadLocal(date) { try { const raw = localStorage.getItem(localKey(date)); return raw ? normalize(JSON.parse(raw)) : emptyDay(); } catch { return emptyDay(); } }
+    function saveLocal(date, data) { localStorage.setItem(localKey(date), JSON.stringify(data)); }
+
+    async function initCloud() {
+      if (!isFirebaseConfigured()) return null;
+      try {
+        const base = `https://www.gstatic.com/firebasejs/${FB_VERSION}`;
+        const { initializeApp } = await import(`${base}/firebase-app.js`);
+        const { getFirestore, doc, onSnapshot, setDoc } = await import(`${base}/firebase-firestore.js`);
+        const app = initializeApp(FIREBASE_CONFIG);
+        try {
+          const { getAuth, signInAnonymously } = await import(`${base}/firebase-auth.js`);
+          await signInAnonymously(getAuth(app));
+        } catch (e) { console.warn("익명 로그인 미사용:", e?.code || e); }
+        return { db: getFirestore(app), doc, onSnapshot, setDoc };
+      } catch (e) { console.error("Firebase 초기화 실패, 로컬 저장으로 대체:", e); return null; }
+    }
+
+    function watchDay() {
+      if (unsub) { unsub(); unsub = null; }
+      els.dateInput.value = currentDate;
+      els.weekday.textContent = `(${WEEKDAYS[new Date(currentDate + "T00:00:00").getDay()]})`;
+      if (cloud) {
+        const ref = cloud.doc(cloud.db, "babyLogs", currentDate);
+        unsub = cloud.onSnapshot(ref,
+          (snap) => { dayData = snap.exists() ? normalize(snap.data()) : emptyDay(); render(); },
+          (err) => { console.error("동기화 오류:", err); setStatus("err", "동기화 오류"); });
+      } else { dayData = loadLocal(currentDate); render(); }
+    }
+
+    function scheduleSave() { clearTimeout(saveTimer); setStatus("saving", "저장 중…"); saveTimer = setTimeout(save, 500); }
+    async function save() {
+      dayData.date = currentDate;
+      if (cloud) {
+        try { await cloud.setDoc(cloud.doc(cloud.db, "babyLogs", currentDate), dayData); setStatus("ok", "☁ 동기화됨"); }
+        catch (e) { console.error("저장 실패:", e); setStatus("err", "저장 실패"); }
+      } else { saveLocal(currentDate, dayData); setStatus("local", "기기에 저장됨"); }
+    }
+    function setStatus(cls, text) { els.status.className = "sync-status " + (cls === "saving" ? "" : cls); els.status.textContent = text; }
+
+    function render() {
+      renderTabs(); renderFeedings(); renderDiapers();
+      if (document.activeElement !== els.tempAm) els.tempAm.value = baby().temp.am;
+      if (document.activeElement !== els.tempPm) els.tempPm.value = baby().temp.pm;
+      if (document.activeElement !== els.memo) els.memo.value = baby().memo;
+    }
+    function renderTabs() {
+      els.babyTabs.innerHTML = "";
+      BABIES.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.textContent = b.name; btn.dataset.baby = b.id;
+        if (b.id === currentBaby) btn.classList.add("active");
+        btn.onclick = () => { currentBaby = b.id; render(); };
+        els.babyTabs.appendChild(btn);
+      });
+    }
+    function renderFeedings() {
+      const list = baby().feedings.slice().sort((a, b) => (a.start || "").localeCompare(b.start || ""));
+      els.feedList.innerHTML = "";
+      if (!list.length) { els.feedList.innerHTML = `<li class="empty-hint">아직 수유 기록이 없어요.</li>`; }
+      else {
+        list.forEach((f) => {
+          const li = document.createElement("li");
+          const range = f.end ? `${f.start} ~ ${f.end}` : f.start;
+          li.innerHTML = `<span class="e-main"><span class="e-time">${escapeHtml(range)}</span>${f.amount ? `<span class="e-amount"> · ${escapeHtml(String(f.amount))} ml</span>` : ""}${f.note ? `<span class="e-note"> · ${escapeHtml(f.note)}</span>` : ""}</span>`;
+          li.appendChild(delButton(() => removeEntry("feedings", f.id)));
+          els.feedList.appendChild(li);
+        });
+      }
+      const total = baby().feedings.reduce((s, f) => s + (Number(f.amount) || 0), 0);
+      els.feedTotal.textContent = `합계 ${total} ml`;
+    }
+    function renderDiapers() {
+      const list = baby().diapers.slice().sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+      els.diaperList.innerHTML = "";
+      if (!list.length) { els.diaperList.innerHTML = `<li class="empty-hint">아직 배변 기록이 없어요.</li>`; }
+      else {
+        list.forEach((d) => {
+          const li = document.createElement("li");
+          const isDae = d.type === "대";
+          li.innerHTML = `<span class="badge ${isDae ? "dae" : "so"}">${isDae ? "💩 대" : "💧 소"}</span><span class="e-main"><span class="e-time">${escapeHtml(d.time || "")}</span>${d.note ? `<span class="e-note"> · ${escapeHtml(d.note)}</span>` : ""}</span>`;
+          li.appendChild(delButton(() => removeEntry("diapers", d.id)));
+          els.diaperList.appendChild(li);
+        });
+      }
+      const dae = baby().diapers.filter((d) => d.type === "대").length;
+      const so = baby().diapers.filter((d) => d.type === "소").length;
+      els.diaperTotal.textContent = `대 ${dae} · 소 ${so}`;
+    }
+    function delButton(onClick) { const b = document.createElement("button"); b.className = "del-btn"; b.textContent = "✕"; b.setAttribute("aria-label", "삭제"); b.onclick = onClick; return b; }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+    function removeEntry(kind, id) { baby()[kind] = baby()[kind].filter((e) => e.id !== id); render(); scheduleSave(); }
+
+    els.feedForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!els.feedStart.value) return;
+      baby().feedings.push({ id: uid(), start: els.feedStart.value, end: els.feedEnd.value || "", amount: els.feedAmount.value ? Number(els.feedAmount.value) : "", note: els.feedNote.value.trim() });
+      els.feedForm.reset(); els.feedStart.value = nowTime(); render(); scheduleSave();
+    });
+    els.diaperForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!els.diaperTime.value) return;
+      baby().diapers.push({ id: uid(), type: els.diaperType.value, time: els.diaperTime.value, note: els.diaperNote.value.trim() });
+      els.diaperNote.value = ""; els.diaperTime.value = nowTime(); render(); scheduleSave();
+    });
+    els.tempAm.addEventListener("input", () => { baby().temp.am = els.tempAm.value; scheduleSave(); });
+    els.tempPm.addEventListener("input", () => { baby().temp.pm = els.tempPm.value; scheduleSave(); });
+    els.memo.addEventListener("input", () => { baby().memo = els.memo.value; scheduleSave(); });
+
+    function changeDate(newDate) { currentDate = newDate; resetForms(); watchDay(); }
+    function shiftDate(days) { const d = new Date(currentDate + "T00:00:00"); d.setDate(d.getDate() + days); changeDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`); }
+    function resetForms() { els.feedStart.value = nowTime(); els.feedEnd.value = ""; els.feedAmount.value = ""; els.feedNote.value = ""; els.diaperTime.value = nowTime(); els.diaperNote.value = ""; }
+
+    $("prev-day").onclick = () => shiftDate(-1);
+    $("next-day").onclick = () => shiftDate(1);
+    $("today-btn").onclick = () => changeDate(todayStr());
+    els.dateInput.onchange = () => { if (els.dateInput.value) changeDate(els.dateInput.value); };
+
+    (async function boot() {
+      resetForms();
+      cloud = await initCloud();
+      els.storageNote.textContent = cloud
+        ? "클라우드에 저장 — 가족 모두 같은 기록을 함께 봅니다."
+        : "현재 이 기기에만 저장됩니다. 가족과 공유하려면 클라우드 설정이 필요해요.";
+      if (!cloud) setStatus("local", "기기에 저장됨");
+      watchDay();
+    })();
+  </script>
+</body>
+</html>
