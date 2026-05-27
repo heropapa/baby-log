@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ffb6c1" />
-  <title>사랑 · 하리 기록</title>
+  <title>사랑하리 맘마/응가 기록표</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍼</text></svg>" />
   <style>
     :root {
@@ -12,73 +12,86 @@
       --sarang: #ff7aa2; --sarang-bg: #ffe9f0;
       --ink: #2c2c34; --muted: #8a8a98; --line: #e9e9ef; --bg: #f6f7fb; --card: #fff;
       --ok: #3bb273; --warn: #e0a800; --err: #e05a5a;
+      --panel-h: 232px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: var(--ink); background: var(--bg); line-height: 1.45; }
-    .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; background: linear-gradient(135deg, var(--sarang), var(--hari)); color: #fff; }
-    .topbar h1 { font-size: 1rem; margin: 0; font-weight: 700; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; color: var(--ink); background: var(--bg); line-height: 1.4; }
+    .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: linear-gradient(135deg, var(--sarang), var(--hari)); color: #fff; }
+    .topbar h1 { font-size: 0.98rem; margin: 0; font-weight: 700; }
     .sync-status { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.25); white-space: nowrap; }
     .sync-status.ok { background: var(--ok); } .sync-status.local { background: var(--warn); } .sync-status.err { background: var(--err); }
-    .wrap { max-width: 600px; margin: 0 auto; padding: 12px 14px 48px; }
-    .datebar { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
-    .datebar input[type="date"] { flex: 1; font-size: 1rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .wrap { max-width: 600px; margin: 0 auto; padding: 10px 12px calc(var(--panel-h) + 24px); }
+    .datebar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .datebar input[type="date"] { flex: 1; font-size: 0.95rem; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
     .weekday { font-size: 0.85rem; color: var(--muted); min-width: 1.5em; text-align: center; }
-    .nav-btn, .today-btn { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 12px; font-size: 1rem; cursor: pointer; }
+    .nav-btn, .today-btn { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 11px; font-size: 0.95rem; cursor: pointer; }
     .today-btn { font-weight: 700; }
 
-    /* quick add */
-    .quickadd { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-    .seg { display: flex; gap: 8px; margin-bottom: 10px; }
-    .seg button { flex: 1; padding: 13px 4px; border: 2px solid var(--line); background: #fff; border-radius: 12px; font-size: 1.05rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+    /* 요약 */
+    .summary { display: flex; gap: 10px; margin-bottom: 10px; }
+    .sum-card { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px; }
+    .sum-card.hari { border-top: 4px solid var(--hari); } .sum-card.sarang { border-top: 4px solid var(--sarang); }
+    .sum-name { font-weight: 800; font-size: 0.92rem; margin-bottom: 3px; }
+    .sum-card.hari .sum-name { color: var(--hari); } .sum-card.sarang .sum-name { color: var(--sarang); }
+    .sum-line { font-size: 0.82rem; color: #555; }
+    .sum-line b { color: var(--ink); }
+
+    /* 타임라인 */
+    .tl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; color: var(--muted); margin: 6px 2px 8px; font-weight: 700; }
+    .timeline { list-style: none; margin: 0; padding: 0; }
+    .ev { display: flex; align-items: center; gap: 9px; background: var(--card); border: 1px solid var(--line); border-left-width: 5px; border-radius: 12px; padding: 10px 12px; margin-bottom: 7px; }
+    .ev.hari { border-left-color: var(--hari); }
+    .ev.sarang { border-left-color: var(--sarang); }
+    .ev-baby { font-weight: 800; font-size: 0.9rem; min-width: 2.4em; }
+    .ev.hari .ev-baby { color: var(--hari); } .ev.sarang .ev-baby { color: var(--sarang); }
+    .ev-icon { font-size: 1.2rem; }
+    .ev-time { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 0.98rem; white-space: nowrap; }
+    .ev-amount { flex: 1; color: #444; font-size: 0.92rem; }
+    .ev-amount .ml { font-weight: 800; color: var(--ink); }
+    .del { border: none; background: none; color: #c9c9d2; font-size: 1.15rem; cursor: pointer; padding: 4px 6px; }
+    .del:active { color: var(--err); }
+    .empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 0.9rem; background: var(--card); border: 1px dashed var(--line); border-radius: 12px; }
+
+    .memo-card { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+    .memo-card label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .memo-card textarea { width: 100%; margin-top: 5px; font: inherit; font-size: 0.92rem; padding: 8px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+    .foot { text-align: center; color: var(--muted); font-size: 0.7rem; margin-top: 10px; }
+
+    /* 하단 입력 패널 */
+    .panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(255,255,255,0.97); backdrop-filter: saturate(160%) blur(10px); border-top: 1px solid var(--line); box-shadow: 0 -4px 14px rgba(0,0,0,0.06); padding: 9px 12px calc(env(safe-area-inset-bottom, 0px) + 9px); }
+    .panel-inner { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px; }
+    .seg { display: flex; gap: 6px; }
+    .seg button { flex: 1; padding: 9px 4px; border: 2px solid var(--line); background: #fff; border-radius: 11px; font-size: 0.98rem; font-weight: 800; color: var(--muted); cursor: pointer; }
     .baby-seg button[data-baby="hari"].on { border-color: var(--hari); background: var(--hari-bg); color: var(--hari); }
     .baby-seg button[data-baby="sarang"].on { border-color: var(--sarang); background: var(--sarang-bg); color: var(--sarang); }
     .type-seg button.on { border-color: var(--ink); background: #f0f0f4; color: var(--ink); }
-    .detail { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .detail label { font-size: 0.78rem; color: var(--muted); }
-    .detail input[type="time"] { font-size: 1.05rem; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; }
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chips button { padding: 9px 13px; border: 1px solid var(--line); background: #fff; border-radius: 999px; font-size: 0.95rem; cursor: pointer; color: var(--ink); }
-    .chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .ml-input { width: 86px; font-size: 1.05rem; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; text-align: center; }
-    .save-btn { width: 100%; padding: 15px; border: none; border-radius: 13px; background: var(--ink); color: #fff; font-size: 1.1rem; font-weight: 800; cursor: pointer; }
+
+    .row { display: flex; align-items: center; gap: 6px; }
+    .row .lbl { font-size: 0.75rem; color: var(--muted); min-width: 1.7em; }
+    .time-input { flex: 1; min-width: 0; font-size: 0.98rem; padding: 7px 6px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-variant-numeric: tabular-nums; }
+    .now-btn { border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 7px 9px; font-size: 0.78rem; font-weight: 700; color: var(--ink); cursor: pointer; white-space: nowrap; }
+
+    .dial { display: flex; align-items: center; gap: 6px; }
+    .dial-btn { width: 36px; height: 36px; border: 1px solid var(--line); background: #fff; border-radius: 50%; font-size: 1.1rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .dial-btn:active { background: #f0f0f4; }
+    .dial-display { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 3px; font-weight: 800; min-width: 0; }
+    .dial-display input { width: 100%; max-width: 78px; font-size: 1.3rem; font-weight: 800; padding: 4px 0; border: none; border-bottom: 2px solid var(--line); background: transparent; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .dial-display input:focus { outline: none; border-bottom-color: var(--ink); }
+    .dial-display .unit { font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+
+    .poop-amt { display: flex; gap: 6px; flex: 1; }
+    .poop-amt button { flex: 1; padding: 8px 4px; border: 1px solid var(--line); background: #fff; border-radius: 999px; font-size: 0.95rem; cursor: pointer; color: var(--ink); }
+    .poop-amt button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .save-btn { padding: 11px; border: none; border-radius: 12px; background: var(--ink); color: #fff; font-size: 1.02rem; font-weight: 800; cursor: pointer; }
     .save-btn:active { transform: scale(0.99); }
     .save-btn.hari { background: var(--hari); } .save-btn.sarang { background: var(--sarang); }
     .hidden { display: none !important; }
-
-    /* summary */
-    .summary { display: flex; gap: 10px; margin-bottom: 12px; }
-    .sum-card { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 11px 13px; }
-    .sum-card.hari { border-top: 4px solid var(--hari); } .sum-card.sarang { border-top: 4px solid var(--sarang); }
-    .sum-name { font-weight: 800; font-size: 0.95rem; margin-bottom: 5px; }
-    .sum-card.hari .sum-name { color: var(--hari); } .sum-card.sarang .sum-name { color: var(--sarang); }
-    .sum-line { font-size: 0.86rem; color: #555; }
-    .sum-line b { color: var(--ink); }
-
-    /* timeline */
-    .tl-head { font-size: 0.82rem; color: var(--muted); margin: 4px 2px 8px; font-weight: 700; }
-    .timeline { list-style: none; margin: 0; padding: 0; }
-    .ev { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-left-width: 5px; border-radius: 12px; padding: 12px 12px; margin-bottom: 8px; }
-    .ev.hari { border-left-color: var(--hari); }
-    .ev.sarang { border-left-color: var(--sarang); }
-    .ev-baby { font-weight: 800; font-size: 0.92rem; min-width: 2.4em; }
-    .ev.hari .ev-baby { color: var(--hari); } .ev.sarang .ev-baby { color: var(--sarang); }
-    .ev-icon { font-size: 1.25rem; }
-    .ev-time { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 1.05rem; min-width: 3em; }
-    .ev-amount { flex: 1; color: #444; font-size: 0.98rem; }
-    .ev-amount .ml { font-weight: 800; color: var(--ink); }
-    .del { border: none; background: none; color: #c9c9d2; font-size: 1.2rem; cursor: pointer; padding: 4px 6px; }
-    .del:active { color: var(--err); }
-    .empty { text-align: center; color: var(--muted); padding: 28px 10px; font-size: 0.95rem; }
-
-    .memo-card { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
-    .memo-card label { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-    .memo-card textarea { width: 100%; margin-top: 6px; font: inherit; font-size: 0.95rem; padding: 9px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
-    .foot { text-align: center; color: var(--muted); font-size: 0.72rem; margin-top: 16px; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <h1>🍼 사랑 · 하리 기록</h1>
+    <h1>🍼 사랑하리 맘마/응가 기록표</h1>
     <span id="sync-status" class="sync-status">…</span>
   </header>
 
@@ -91,46 +104,14 @@
       <button id="today-btn" class="today-btn">오늘</button>
     </div>
 
-    <!-- 빠른 입력 -->
-    <section class="quickadd">
-      <div class="seg baby-seg" id="baby-seg">
-        <button data-baby="hari">하리</button>
-        <button data-baby="sarang">사랑</button>
-      </div>
-      <div class="seg type-seg" id="type-seg">
-        <button data-type="feed">🍼 수유</button>
-        <button data-type="poop">💩 응가</button>
-      </div>
-      <div class="detail">
-        <label>시간</label>
-        <input type="time" id="qa-time" />
-        <div id="qa-ml-wrap" class="chips">
-          <input type="number" id="qa-ml" class="ml-input" inputmode="numeric" min="0" step="10" placeholder="ml" />
-          <button type="button" class="ml-chip" data-ml="60">60</button>
-          <button type="button" class="ml-chip" data-ml="90">90</button>
-          <button type="button" class="ml-chip" data-ml="120">120</button>
-          <button type="button" class="ml-chip" data-ml="150">150</button>
-        </div>
-        <div id="qa-poop-wrap" class="chips hidden">
-          <button type="button" class="poop-chip" data-amt="많이">많이</button>
-          <button type="button" class="poop-chip" data-amt="보통">보통</button>
-          <button type="button" class="poop-chip" data-amt="조금">조금</button>
-        </div>
-      </div>
-      <button id="qa-save" class="save-btn">기록하기</button>
-    </section>
-
-    <!-- 요약 -->
     <section class="summary">
-      <div class="sum-card hari"><div class="sum-name">하리</div><div class="sum-line" id="sum-hari"></div></div>
       <div class="sum-card sarang"><div class="sum-name">사랑</div><div class="sum-line" id="sum-sarang"></div></div>
+      <div class="sum-card hari"><div class="sum-name">하리</div><div class="sum-line" id="sum-hari"></div></div>
     </section>
 
-    <!-- 타임라인 -->
-    <div class="tl-head" id="tl-head">오늘 기록</div>
+    <div class="tl-head"><span id="tl-head">오늘 기록</span><span id="tl-last"></span></div>
     <ul class="timeline" id="event-list"></ul>
 
-    <!-- 메모 -->
     <div class="memo-card">
       <label for="memo">📝 메모</label>
       <textarea id="memo" rows="2" placeholder="오늘 메모"></textarea>
@@ -138,6 +119,56 @@
 
     <div class="foot" id="storage-note"></div>
   </div>
+
+  <!-- 하단 입력 패널 -->
+  <section class="panel" id="panel">
+    <div class="panel-inner">
+      <div class="seg baby-seg" id="baby-seg">
+        <button data-baby="sarang">사랑</button>
+        <button data-baby="hari">하리</button>
+      </div>
+      <div class="seg type-seg" id="type-seg">
+        <button data-type="feed">🍼 맘마</button>
+        <button data-type="poop">💩 응가</button>
+      </div>
+
+      <!-- 맘마 입력 -->
+      <div id="feed-fields">
+        <div class="row">
+          <span class="lbl">시작</span>
+          <input type="time" id="feed-start" class="time-input" />
+          <button type="button" class="now-btn" data-target="feed-start">지금</button>
+          <span class="lbl">종료</span>
+          <input type="time" id="feed-end" class="time-input" />
+          <button type="button" class="now-btn" data-target="feed-end">지금</button>
+        </div>
+        <div class="dial">
+          <button type="button" class="dial-btn" id="ml-down" aria-label="감소">−</button>
+          <div class="dial-display">
+            <input type="number" id="ml-input" inputmode="numeric" min="0" step="10" value="120" />
+            <span class="unit">ml</span>
+          </div>
+          <button type="button" class="dial-btn" id="ml-up" aria-label="증가">＋</button>
+        </div>
+      </div>
+
+      <!-- 응가 입력 -->
+      <div id="poop-fields" class="hidden">
+        <div class="row">
+          <span class="lbl">시간</span>
+          <input type="time" id="poop-time" class="time-input" />
+          <button type="button" class="now-btn" data-target="poop-time">지금</button>
+        </div>
+        <div class="poop-amt" id="poop-amt">
+          <button type="button" data-amt="쩨끔">쩨끔</button>
+          <button type="button" data-amt="보통">보통</button>
+          <button type="button" data-amt="많이">많이</button>
+        </div>
+      </div>
+
+      <button id="save-btn" class="save-btn">기록하기</button>
+    </div>
+  </section>
 
   <script type="module">
     const FIREBASE_CONFIG = {
@@ -151,19 +182,21 @@
     const isFirebaseConfigured = () => Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
     const FB_VERSION = "10.12.0";
 
-    const BABIES = { hari: "하리", sarang: "사랑" };
+    const BABIES = { sarang: "사랑", hari: "하리" };
     const TYPES = {
-      feed: { label: "수유", icon: "🍼" },
+      feed: { label: "맘마", icon: "🍼" },
       poop: { label: "응가", icon: "💩" },
     };
     const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+    const ML_MIN = 60, ML_MAX = 300, ML_STEP = 30;
 
     let currentDate = todayStr();
-    let qaBaby = "hari";
+    let qaBaby = "sarang";
     let qaType = "feed";
-    let qaPoop = "보통";
+    let qaPoopAmt = "보통";
     let dayData = emptyDay();
     let cloud = null, unsub = null, saveTimer = null;
+    let lastTickTimer = null;
 
     function pad(n) { return String(n).padStart(2, "0"); }
     function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
@@ -177,14 +210,38 @@
         memo: d?.memo || "",
       };
     }
+    // 옛 데이터(time만 있는 feed)는 startTime으로 해석
+    function evStart(ev) { return ev.startTime || ev.time || ""; }
+    function evEnd(ev) { return ev.endTime || ""; }
+
+    function clampMl(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return ML_MIN;
+      if (n < 0) return 0;
+      return n;
+    }
+    function snapMl(v, dir) {
+      // dir: -1 감소, +1 증가
+      const n = clampMl(v);
+      if (n < ML_MIN) return ML_MIN;
+      if (n > ML_MAX) return dir < 0 ? ML_MAX : ML_MAX;
+      // 30단위 격자에 스냅 후 한 단계 이동
+      const base = Math.round((n - ML_MIN) / ML_STEP) * ML_STEP + ML_MIN;
+      const next = base + dir * ML_STEP;
+      return Math.min(ML_MAX, Math.max(ML_MIN, next));
+    }
 
     const $ = (id) => document.getElementById(id);
     const els = {
       status: $("sync-status"), storageNote: $("storage-note"),
       dateInput: $("date-input"), weekday: $("weekday"),
       babySeg: $("baby-seg"), typeSeg: $("type-seg"),
-      time: $("qa-time"), mlWrap: $("qa-ml-wrap"), ml: $("qa-ml"), poopWrap: $("qa-poop-wrap"),
-      save: $("qa-save"), list: $("event-list"), tlHead: $("tl-head"),
+      feedFields: $("feed-fields"), poopFields: $("poop-fields"),
+      feedStart: $("feed-start"), feedEnd: $("feed-end"),
+      mlInput: $("ml-input"), mlUp: $("ml-up"), mlDown: $("ml-down"),
+      poopTime: $("poop-time"), poopAmt: $("poop-amt"),
+      save: $("save-btn"),
+      list: $("event-list"), tlHead: $("tl-head"), tlLast: $("tl-last"),
       sumHari: $("sum-hari"), sumSarang: $("sum-sarang"), memo: $("memo"),
     };
 
@@ -232,92 +289,168 @@
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
     function render() {
-      renderQuickAdd();
+      renderPanel();
       renderTimeline();
       renderSummary();
+      renderLastFeed();
       if (document.activeElement !== els.memo) els.memo.value = dayData.memo;
     }
 
-    function renderQuickAdd() {
+    function renderPanel() {
       els.babySeg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.baby === qaBaby));
       els.typeSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.type === qaType));
-      els.mlWrap.classList.toggle("hidden", qaType !== "feed");
-      els.poopWrap.classList.toggle("hidden", qaType !== "poop");
-      els.poopWrap.querySelectorAll(".poop-chip").forEach((b) => b.classList.toggle("on", b.dataset.amt === qaPoop));
+      els.feedFields.classList.toggle("hidden", qaType !== "feed");
+      els.poopFields.classList.toggle("hidden", qaType !== "poop");
+      els.poopAmt.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.amt === qaPoopAmt));
       els.save.className = "save-btn " + qaBaby;
     }
 
+    function feedDurationMin(ev) {
+      const s = evStart(ev), e = evEnd(ev);
+      if (!s || !e) return null;
+      const [sh, sm] = s.split(":").map(Number);
+      const [eh, em] = e.split(":").map(Number);
+      let mins = (eh * 60 + em) - (sh * 60 + sm);
+      if (mins < 0) mins += 24 * 60;
+      return mins;
+    }
+
+    function timeText(ev) {
+      if (ev.type === "feed") {
+        const s = evStart(ev), e = evEnd(ev);
+        if (s && e) return `${s}~${e}`;
+        return s || "";
+      }
+      return ev.time || evStart(ev) || "";
+    }
+
     function amountText(ev) {
-      if (ev.type === "feed") return ev.amount ? `<span class="ml">${escapeHtml(String(ev.amount))}ml</span>` : "";
+      if (ev.type === "feed") {
+        const parts = [];
+        if (ev.amount) parts.push(`<span class="ml">${escapeHtml(String(ev.amount))}ml</span>`);
+        const dur = feedDurationMin(ev);
+        if (dur != null && dur > 0) parts.push(`<span style="color:var(--muted);font-size:0.85em">(${dur}분)</span>`);
+        return parts.join(" ");
+      }
       if (ev.type === "poop") return ev.amount ? escapeHtml(ev.amount) : "";
       return "";
     }
 
     function renderTimeline() {
-      const list = dayData.events.slice().sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+      const list = dayData.events.slice().sort((a, b) => (evStart(b) || "").localeCompare(evStart(a) || ""));
       els.list.innerHTML = "";
-      if (!list.length) { els.list.innerHTML = `<li class="empty">아직 기록이 없어요.<br>위에서 빠르게 추가해보세요 👆</li>`; return; }
+      if (!list.length) { els.list.innerHTML = `<li class="empty">아직 기록이 없어요.<br>아래에서 추가해보세요 👇</li>`; return; }
       list.forEach((ev) => {
         const t = TYPES[ev.type] || { icon: "•", label: "" };
         const li = document.createElement("li");
         li.className = "ev " + ev.baby;
+        const amt = amountText(ev);
         li.innerHTML = `
           <span class="ev-baby">${BABIES[ev.baby] || ""}</span>
           <span class="ev-icon">${t.icon}</span>
-          <span class="ev-time">${escapeHtml(ev.time || "")}</span>
-          <span class="ev-amount">${t.label}${amountText(ev) ? " · " + amountText(ev) : ""}</span>`;
+          <span class="ev-time">${escapeHtml(timeText(ev))}</span>
+          <span class="ev-amount">${t.label}${amt ? " · " + amt : ""}</span>`;
         const del = document.createElement("button");
         del.className = "del"; del.textContent = "✕"; del.setAttribute("aria-label", "삭제");
-        del.onclick = () => { dayData.events = dayData.events.filter((e) => e.id !== ev.id); render(); scheduleSave(); };
+        del.onclick = () => {
+          if (!confirm("이 기록을 삭제할까요?")) return;
+          dayData.events = dayData.events.filter((e) => e.id !== ev.id);
+          render(); scheduleSave();
+        };
         li.appendChild(del);
         els.list.appendChild(li);
       });
     }
 
     function renderSummary() {
-      ["hari", "sarang"].forEach((baby) => {
+      ["sarang", "hari"].forEach((baby) => {
         const evs = dayData.events.filter((e) => e.baby === baby);
         const feeds = evs.filter((e) => e.type === "feed");
         const ml = feeds.reduce((s, e) => s + (Number(e.amount) || 0), 0);
         const poop = evs.filter((e) => e.type === "poop").length;
         const el = baby === "hari" ? els.sumHari : els.sumSarang;
-        el.innerHTML = `🍼 <b>${feeds.length}</b>회 <b>${ml}</b>ml<br>💩 응가 <b>${poop}</b>회`;
+        el.innerHTML = `🍼 <b>${feeds.length}</b>회 <b>${ml}</b>ml · 💩 <b>${poop}</b>회`;
       });
     }
 
-    // quick-add events
-    els.babySeg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; qaBaby = b.dataset.baby; renderQuickAdd(); });
-    els.typeSeg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; qaType = b.dataset.type; renderQuickAdd(); });
-    els.mlWrap.addEventListener("click", (e) => { const b = e.target.closest(".ml-chip"); if (!b) return; els.ml.value = b.dataset.ml; });
-    els.poopWrap.addEventListener("click", (e) => { const b = e.target.closest(".poop-chip"); if (!b) return; qaPoop = b.dataset.amt; renderQuickAdd(); });
+    function renderLastFeed() {
+      // 마지막 맘마 시작 시각 → 경과시간 표시 (오늘일 때만)
+      if (currentDate !== todayStr()) { els.tlLast.textContent = ""; return; }
+      const feeds = dayData.events.filter((e) => e.type === "feed").map(evStart).filter(Boolean).sort();
+      if (!feeds.length) { els.tlLast.textContent = ""; return; }
+      const last = feeds[feeds.length - 1];
+      const [h, m] = last.split(":").map(Number);
+      const now = new Date();
+      let diff = (now.getHours() * 60 + now.getMinutes()) - (h * 60 + m);
+      if (diff < 0) diff += 24 * 60;
+      const hh = Math.floor(diff / 60), mm = diff % 60;
+      els.tlLast.textContent = `마지막 맘마 ${last} · ${hh > 0 ? hh + "시간 " : ""}${mm}분 전`;
+    }
+
+    // ---- 패널 이벤트 ----
+    els.babySeg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; qaBaby = b.dataset.baby; renderPanel(); });
+    els.typeSeg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; qaType = b.dataset.type; renderPanel(); });
+
+    // 지금 버튼
+    document.querySelectorAll(".now-btn").forEach((b) => {
+      b.addEventListener("click", () => { $(b.dataset.target).value = nowTime(); });
+    });
+
+    // 양 다이얼
+    els.mlUp.addEventListener("click", () => { els.mlInput.value = snapMl(els.mlInput.value, +1); });
+    els.mlDown.addEventListener("click", () => { els.mlInput.value = snapMl(els.mlInput.value, -1); });
+    els.mlInput.addEventListener("focus", () => { els.mlInput.select(); });
+
+    // 응가 양
+    els.poopAmt.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; qaPoopAmt = b.dataset.amt; renderPanel(); });
 
     els.save.addEventListener("click", () => {
-      if (!els.time.value) els.time.value = nowTime();
-      const ev = { id: uid(), baby: qaBaby, type: qaType, time: els.time.value, amount: "", note: "" };
-      if (qaType === "feed") ev.amount = els.ml.value ? Number(els.ml.value) : "";
-      else if (qaType === "poop") ev.amount = qaPoop;
+      const ev = { id: uid(), baby: qaBaby, type: qaType, note: "" };
+      if (qaType === "feed") {
+        const s = els.feedStart.value || nowTime();
+        ev.startTime = s;
+        if (els.feedEnd.value) ev.endTime = els.feedEnd.value;
+        const ml = Number(els.mlInput.value);
+        ev.amount = Number.isFinite(ml) && ml > 0 ? ml : "";
+      } else {
+        const t = els.poopTime.value || nowTime();
+        ev.time = t;
+        ev.amount = qaPoopAmt;
+      }
       dayData.events.push(ev);
-      els.ml.value = "";
-      els.time.value = nowTime();
+      // 입력 리셋(아기/종류는 유지)
+      els.feedStart.value = "";
+      els.feedEnd.value = "";
+      els.poopTime.value = "";
       render();
       scheduleSave();
     });
 
     els.memo.addEventListener("input", () => { dayData.memo = els.memo.value; scheduleSave(); });
 
-    function changeDate(d) { currentDate = d; els.time.value = nowTime(); watchDay(); }
-    function shiftDate(n) { const d = new Date(currentDate + "T00:00:00"); d.setDate(d.getDate() + n); changeDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`); }
+    function changeDate(d) {
+      currentDate = d;
+      els.feedStart.value = ""; els.feedEnd.value = ""; els.poopTime.value = "";
+      watchDay();
+    }
+    function shiftDate(n) {
+      const d = new Date(currentDate + "T00:00:00");
+      d.setDate(d.getDate() + n);
+      changeDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+    }
     $("prev-day").onclick = () => shiftDate(-1);
     $("next-day").onclick = () => shiftDate(1);
     $("today-btn").onclick = () => changeDate(todayStr());
     els.dateInput.onchange = () => { if (els.dateInput.value) changeDate(els.dateInput.value); };
 
     (async function boot() {
-      els.time.value = nowTime();
       cloud = await initCloud();
       els.storageNote.textContent = cloud ? "클라우드 저장 — 가족 공유됨" : "이 기기에만 저장됨";
       if (!cloud) setStatus("local", "기기 저장");
+      renderPanel();
       watchDay();
+      // 마지막 맘마 경과시간 1분마다 갱신
+      lastTickTimer = setInterval(renderLastFeed, 60 * 1000);
     })();
   </script>
 </body>
